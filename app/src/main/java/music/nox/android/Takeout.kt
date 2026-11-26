@@ -5,7 +5,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.Reader
 
-internal fun readLibraryCsv(input: Reader): JSONArray {
+internal data class LibraryImport(val tracks: JSONArray, val rejected: List<String>)
+
+internal fun readLibraryCsv(input: Reader): LibraryImport {
     val reader = input.buffered()
     reader.mark(1)
     if (reader.read() != 0xFEFF) reader.reset()
@@ -16,8 +18,16 @@ internal fun readLibraryCsv(input: Reader): JSONArray {
             "Choose the music library songs CSV from your Google export."
         }
         val tracks = JSONArray()
-        for (row in csv) tracks.put(JSONObject().put("videoId", row["Video ID"])
-            .put("title", row["Song Title"]).put("channel", row["Artist Name"]))
-        tracks
+        val rejected = mutableListOf<String>()
+        for (row in csv) {
+            if (!row.isConsistent || row["Video ID"].isBlank() || row["Song Title"].isBlank()) {
+                rejected.add("Record ${row.recordNumber}: missing ID, title, or column.")
+                continue
+            }
+            tracks.put(JSONObject().put("videoId", row["Video ID"].trim())
+                .put("title", row["Song Title"]).put("channel", row["Artist Name"])
+                .put("album", if (row.isMapped("Album Title")) row["Album Title"] else ""))
+        }
+        LibraryImport(tracks, rejected)
     }
 }

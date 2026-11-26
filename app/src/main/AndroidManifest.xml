@@ -1,8 +1,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <application android:label="NOX" android:allowBackup="false"
-        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:icon="@drawable/nox_icon"
+        android:theme="@style/NoxTheme"
         android:usesCleartextTraffic="false">
+        <activity android:name=".PlayerActivity" android:exported="false" />
+        <service android:name=".PlaybackService" android:foregroundServiceType="mediaPlayback"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
         <activity android:name=".LibraryActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
