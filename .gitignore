@@ -1,4 +1,10 @@
 # Compiled class file
+.gradle/
+.idea/
+**/build/
+local.properties
+*.jks
+*.keystore
 *.class
 
 # Log file
@@ -12,6 +18,7 @@
 
 # Package Files #
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.war
 *.nar
 *.ear
